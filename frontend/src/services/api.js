@@ -2,7 +2,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://127.0.0.1:8001/api",
+  baseURL: import.meta.env.VITE_API_URL || "https://agentic-ai-ej06.onrender.com/api",
 });
 
 // Attach authentication token to every protected request
