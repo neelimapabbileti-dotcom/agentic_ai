@@ -1,6 +1,6 @@
-# Verity AI — Digital Content Verification
+# Agentic AI Powered Digital Content Verification
 
-Verity AI is a responsive React + FastAPI demo of an evidence-aware content and URL review workflow. It coordinates specialist agents and stores private reports. It is decision support only: it cannot guarantee truth or safety.
+ Agentic AI Powered Digital Content Verification is a responsive React + FastAPI demo of an evidence-aware content and URL review workflow. It coordinates specialist agents and stores private reports. It is decision support only: it cannot guarantee truth or safety.
 
 ## What works in the starter
 

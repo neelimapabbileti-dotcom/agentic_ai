@@ -56,7 +56,24 @@ function App() {
 }
 
 function Brand({ compact = false }) {
-  return <Link to="/" className="brand"><span className="brand-mark"><ShieldCheck size={20} /></span>{!compact && <span>verity<span className="brand-ai">.ai</span></span>}</Link>;
+  return (
+    <Link to="/" className="brand">
+      <span className="brand-mark">
+        <ShieldCheck size={20} />
+      </span>
+
+      {!compact && (
+        <span className="brand-text">
+          <span className="brand-name">
+            VeriSense <span className="brand-ai">AI</span>
+          </span>
+          <span className="brand-tagline">
+            Agentic AI Powered Digital Content Verification System
+          </span>
+        </span>
+      )}
+    </Link>
+  );
 }
 
 function Landing() {
@@ -117,15 +134,15 @@ function AuthPage({ register: isRegister, onAuth }) {
     } catch (e) { setError(e.response?.data?.detail || "Could not connect to the API. Start the FastAPI server and try again."); }
     finally { setBusy(false); }
   };
-  return <main className="auth-page"><div className="auth-side"><Brand /><div className="auth-message"><div className="eyebrow"><span className="pulse-dot" /> DIGITAL TRUST, CLEARLY EXPLAINED</div><h1>Look closer.<br /><span>Know the limits.</span></h1><p>Evidence-aware verification for a world full of claims, links, and uncertainty.</p><div className="auth-bullet"><ShieldCheck size={17} /> Your reports stay private to your account</div></div><div className="auth-foot">Verity AI · Independent analysis, human judgment.</div></div>
-    <div className="auth-panel"><div className="auth-form-wrap"><Link to="/" className="back-link">← Back to home</Link><div className="auth-form-title"><span className="eyebrow">{isRegister ? "GET STARTED" : "WELCOME BACK"}</span><h2>{isRegister ? "Create your account" : "Sign in to Verity"}</h2><p>{isRegister ? "Your personal workspace for thoughtful verification." : "Pick up where your verification work left off."}</p></div>
+  return <main className="auth-page"><div className="auth-side"><Brand /><div className="auth-message"><div className="eyebrow"><span className="pulse-dot" /> DIGITAL TRUST, CLEARLY EXPLAINED</div><h1>Look closer.<br /><span>Know the limits.</span></h1><p>Evidence-aware verification for a world full of claims, links, and uncertainty.</p><div className="auth-bullet"><ShieldCheck size={17} /> Your reports stay private to your account</div></div><div className="auth-foot">Verity AI· Independent analysis, human judgment.</div></div>
+    <div className="auth-panel"><div className="auth-form-wrap"><Link to="/" className="back-link">← Back to home</Link><div className="auth-form-title"><span className="eyebrow">{isRegister ? "GET STARTED" : "WELCOME BACK"}</span><h2>{isRegister ? "Create your account" : "Sign in to Agentic AI"}</h2><p>{isRegister ? "Your personal workspace for thoughtful verification." : "Pick up where your verification work left off."}</p></div>
       <form onSubmit={submit} className="form-stack">
         {isRegister && <label>Full name<input required autoComplete="name" maxLength="100" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Alex Morgan" /></label>}
         <label>Email address<input required type="email" autoComplete="email" maxLength="254" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" /></label>
         <label>Password<input required type="password" autoComplete={isRegister ? "new-password" : "current-password"} minLength={8} maxLength={128} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="At least 8 characters" /></label>
         {error && <div className="error-box"><TriangleAlert size={16} />{error}</div>}
         <button className="button button-primary button-full" disabled={busy}>{busy ? "One moment..." : isRegister ? "Create account" : "Sign in"} <ArrowRight size={16} /></button>
-      </form><div className="auth-switch">{isRegister ? "Already have an account?" : "New to Verity?"} <Link to={isRegister ? "/login" : "/register"}>{isRegister ? "Sign in" : "Create account"}</Link></div>
+      </form><div className="auth-switch">{isRegister ? "Already have an account?" : "New to Agentic AI?"} <Link to={isRegister ? "/login" : "/register"}>{isRegister ? "Sign in" : "Create account"}</Link></div>
       <p className="privacy-note"><LockKeyhole size={14} /> Passwords are securely hashed on the server. Use a unique password.</p>
     </div></div>
   </main>;
@@ -141,13 +158,41 @@ function AppShell({ user, signOut }) {
   const [databaseStatus, setDatabaseStatus] = useState("checking");
   const location = useLocation();
   useEffect(() => { getHealth().then((data) => setDatabaseStatus(data.database_connected ? "mongodb" : "demo")).catch(() => setDatabaseStatus("offline")); }, []);
-  const titles = { "/dashboard": "Overview", "/verify": "Content verification", "/verify-url": "URL verification", "/agents": "AI agent system", "/history": "Verification history", "/about": "About Verity" };
+  const titles = { "/dashboard": "Overview", "/verify": "Content verification", "/verify-url": "URL verification", "/agents": "AI agent system", "/history": "Verification history", "/about": "About Agentic AI" };
   const currentTitle = location.pathname.startsWith("/reports/") ? "Verification report" : titles[location.pathname] || "Workspace";
   return <div className="app-layout">
     <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}><div className="sidebar-brand"><Brand /><button className="icon-button mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={18} /></button></div>
       <div className="workspace-switch"><span className="workspace-avatar">{(user.name || user.email || "U").slice(0, 1).toUpperCase()}</span><span><b>Personal workspace</b><small>Free plan</small></span><ChevronDown size={15} /></div>
       {navItems.map(([group, items]) => <div className="nav-group" key={group}><span className="nav-label">{group}</span>{items.map(([label, path, Icon]) => <Link onClick={() => setMobileOpen(false)} className={`side-link ${location.pathname === path ? "side-active" : ""}`} to={path} key={path}><Icon size={17} /><span>{label}</span>{path === "/verify" && <span className="new-indicator">NEW</span>}</Link>)}</div>)}
-      <div className="sidebar-bottom"><div className="sidebar-tip"><div><Sparkles size={15} /><span>Evidence over instinct</span></div><p>See what was actually checked — and what still needs human review.</p><Link to="/about">How we work <ArrowRight size={13} /></Link></div><button className="profile-button" onClick={signOut}><span className="profile-avatar">{(user.name || user.email || "U").slice(0, 1).toUpperCase()}</span><span className="profile-info"><b>{user.name || "Your account"}</b><small>{user.email}</small></span><LogOut size={16} /></button></div>
+      <div className="sidebar-bottom">
+  <div className="sidebar-tip">
+    <div>
+      <Sparkles size={15} />
+      <span></span>
+    </div>
+    <Link to="/about">
+      How we work <ArrowRight size={13} />
+    </Link>
+  </div>
+
+  <button
+    className="profile-button"
+    onClick={signOut}
+    title="Logout"
+  >
+    <span className="profile-avatar">
+      {(user.name || user.email || "U").slice(0, 1).toUpperCase()}
+    </span>
+
+    <span className="profile-info">
+      <b>{user.name || "Your account"}</b>
+      <small>{user.email}</small>
+    </span>
+
+    <span className="logout-label">Logout</span>
+    <LogOut size={18} />
+  </button>
+</div>
     </aside>
     {mobileOpen && <button className="sidebar-scrim" onClick={() => setMobileOpen(false)} aria-label="Close navigation" />}
     <main className="main-area"><header className="topbar"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu size={19} /></button><div className="breadcrumb"><span>Workspace</span><span>/</span><b>{currentTitle}</b></div><div className="topbar-right"><span className={`mode-pill db-status-${databaseStatus}`} title="Database status"><span className="pulse-dot" />{databaseStatus === "mongodb" ? "MongoDB connected" : databaseStatus === "offline" ? "API offline" : databaseStatus === "checking" ? "Checking storage" : "Demo storage"}</span><span className="topbar-avatar">{(user.name || user.email || "U").slice(0, 1).toUpperCase()}</span></div></header><div className="page-content"><Outlet /></div></main>
@@ -236,7 +281,39 @@ function ReportPage() {
   if (error) return <div className="page-wrap"><PageHeading eyebrow="VERIFICATION REPORT" title="Report unavailable" description={error} /><Link className="button button-outline" to="/history">Back to history</Link></div>;
   if (!report) return <div className="page-wrap"><div className="loading-card"><span className="spinner" /> Loading report...</div></div>;
   return <div className="page-wrap report-page"><Link to="/history" className="back-link">← All verifications</Link><PageHeading eyebrow="VERIFICATION REPORT" title="Findings & context" description={`Created ${new Date(report.created_at).toLocaleString()} · ${report.type === "url" ? "URL review" : "Content review"}`} />
-    <section className={`report-summary risk-border-${report.risk_level?.toLowerCase().replaceAll("_", "-")}`}><div className="summary-main"><span className="eyebrow">OVERALL ASSESSMENT</span><RiskBadge risk={report.risk_level} /><h2>{report.explanation}</h2><p>{report.confidence != null ? `Analysis confidence: ${Math.round(report.confidence * 100)}% · ` : ""}{report.demo_mode ? "Demo mode: signals are heuristic and no live fact-check source was used." : "Interpret this assessment alongside the evidence below."}</p></div><div className="confidence-box"><div className="confidence-ring" style={{ "--confidence": `${Math.round((report.confidence || 0) * 100)}%` }}><b>{report.confidence == null ? "—" : `${Math.round(report.confidence * 100)}%`}</b></div><span>Analysis confidence</span><small>Not a probability of truth</small></div></section>
+    <section className={`report-summary risk-border-${report.risk_level?.toLowerCase().replaceAll("_", "-")}`}>
+  <div className="summary-main">
+    <span className="eyebrow">OVERALL ASSESSMENT</span>
+    <RiskBadge risk={report.risk_level} />
+    <h2>{report.explanation}</h2>
+    <p>
+      {report.confidence != null
+        ? `Analysis confidence: ${Math.round(Number(report.confidence))}% · `
+        : ""}
+      {report.demo_mode
+        ? "Demo mode: signals are heuristic and no live fact-check source was used."
+        : "Interpret this assessment alongside the evidence below."}
+    </p>
+  </div>
+
+  <div className="confidence-box">
+    <div
+      className="confidence-ring"
+      style={{
+        "--confidence": `${Math.max(0, Math.min(100, Number(report.confidence) || 0))}%`
+      }}
+    >
+      <b>
+        {report.confidence == null
+          ? "—"
+          : `${Math.round(Number(report.confidence))}%`}
+      </b>
+    </div>
+    <span>Analysis confidence</span>
+    <small>Not a probability of truth</small>
+  </div>
+</section>
+
     <section className="panel report-input"><div className="panel-heading"><div><h3>Submitted {report.type === "url" ? "URL" : "content"}</h3><p>Input examined by the agent workflow</p></div><span className="type-label">{report.type === "url" ? <Globe2 size={14} /> : <FileText size={14} />}{report.type}</span></div><div className="report-quote">{report.input}</div></section>
     <div className="report-columns"><section className="panel findings-panel"><div className="panel-heading"><div><h3>Agent findings</h3><p>Individual outputs from the coordinated review</p></div><span className="subtle-count">{report.findings?.length || 0} agents</span></div><div className="findings-list">{report.findings?.map((f, i) => <article className="finding" key={`${f.agent}-${i}`}><div className="finding-head"><span className={`agent-icon icon-${i % 6}`}>{(() => { const Icon = agentList[i % 6][2]; return <Icon size={17} />; })()}</span><div><b>{f.agent}</b><span>{f.status || "Analysis complete"}</span></div><span className={`finding-marker ${f.level || "neutral"}`}>{f.level || "info"}</span></div><p>{f.summary}</p></article>)}</div></section>
       <aside className="report-side"><section className="panel"><div className="panel-heading"><div><h3>Evidence & sources</h3><p>References actually consulted</p></div></div>{report.evidence?.length ? <div className="evidence-list">{report.evidence.map((e, i) => <a key={i} href={e.url} target="_blank" rel="noreferrer"><BadgeCheck size={15} /><span><b>{e.title}</b><small>{e.source}</small></span><ArrowUpRight size={14} /></a>)}</div> : <div className="no-evidence"><CircleHelp size={17} /><span>No independent fact-check sources were available for this analysis. No references have been invented.</span></div>}</section>
@@ -278,8 +355,8 @@ function AgentsPage() {
 }
 
 function AboutPage() {
-  return <div className="page-wrap"><PageHeading eyebrow="ABOUT THE PROJECT" title="Digital trust, without false certainty." description="Verity AI demonstrates a transparent, agent-coordinated approach to content and URL review." />
-    <div className="about-hero panel"><div className="about-symbol"><ShieldCheck size={30} /></div><div><span className="eyebrow">A DECISION-SUPPORT TOOL</span><h2>Help people pause, inspect, and make better-informed decisions.</h2><p>Online claims and links can be difficult to evaluate. Verity organizes practical signals into a report that separates observations from independently verified evidence.</p></div></div>
+  return <div className="page-wrap"><PageHeading eyebrow="ABOUT THE PROJECT" title="Digital trust, without false certainty." description="Agentic AI-Powered Digital Content Verification System demonstrates a transparent, agent-coordinated approach to content and URL review." />
+    <div className="about-hero panel"><div className="about-symbol"><ShieldCheck size={30} /></div><div><span className="eyebrow">A DECISION-SUPPORT TOOL</span><h2>Help people pause, inspect, and make better-informed decisions.</h2><p>Online claims and links can be difficult to evaluate. Agentic AI organizes practical signals into a report that separates observations from independently verified evidence.</p></div></div>
     <div className="about-grid"><section className="panel about-card"><div className="metric-icon metric-blue"><Radar size={18} /></div><h3>What it does</h3><p>Coordinates content, URL, phishing, fact-check, risk, and report agents. Each check stores its inputs and findings privately under the signed-in account.</p></section><section className="panel about-card"><div className="metric-icon metric-violet"><CircleHelp size={18} /></div><h3>What it does not do</h3><p>It cannot guarantee truth or safety. A low-risk result is not proof. In demo mode, analysis is heuristic and there are no live evidence sources unless a provider is configured.</p></section></div>
     <section className="panel about-privacy"><div><LockKeyhole size={18} /><h3>Privacy & safety by design</h3></div><ul><li>Passwords are hashed on the backend, and API routes require a signed token.</li><li>Reports and history are scoped to the current account.</li><li>Submitted URLs are inspected as strings; the backend does not open or crawl them.</li><li>External reputation checks are optional and only run when you configure a provider key.</li></ul></section>
     <div className="about-links"><Link className="button button-primary" to="/agents">Explore the agent workflow <ArrowRight size={16} /></Link><Link className="button button-outline" to="/verify">Run a verification <ArrowRight size={16} /></Link></div>

@@ -1,31 +1,32 @@
 
 def assess(findings: list[dict], evidence: list[dict], input_type: str) -> dict:
     """
-    Calculate risk using weighted indicators.
-    Heuristic indicators are not proof of malicious activity.
+    Calculate risk score and confidence using available indicators.
+
+    Confidence represents the strength and completeness of the
+    available analysis, not the probability that content is fake.
     """
 
     score = 0
     detected = set()
 
-    # A confirmed Safe Browsing threat match is the strongest signal.
     url_finding = next(
         (f for f in findings if f.get("agent") == "URL Analysis Agent"),
         None
     )
 
+    # Confirmed Safe Browsing threat match
     if url_finding and url_finding.get("reputation") == "match":
         return {
             "risk_level": "HIGH_RISK",
             "risk_score": 100,
-            "confidence": None,
+            "confidence": 99,
             "explanation": (
                 "Google Safe Browsing returned a threat match. "
                 "Avoid opening this URL."
             )
         }
 
-    # Different indicators receive different weights.
     weights = {
         "Sensitive Information Sharing": 35,
         "Sensitive information request": 35,
@@ -53,14 +54,13 @@ def assess(findings: list[dict], evidence: list[dict], input_type: str) -> dict:
                 detected.add(signal)
                 score += weights.get(signal, 5)
 
-    # Additional URL structure indicators.
+    # URL structure indicators
     if url_finding:
         url_signals = url_finding.get("signals", [])
         score += min(len(url_signals) * 10, 30)
 
     score = min(score, 100)
 
-    # A combination of credential theft and pressure is particularly serious.
     sensitive_request = bool(
         detected.intersection({
             "OTP Request",
@@ -81,6 +81,7 @@ def assess(findings: list[dict], evidence: list[dict], input_type: str) -> dict:
     if sensitive_request and pressure:
         score = max(score, 65)
 
+    # Determine risk level
     if score >= 60:
         level = "HIGH_RISK"
         explanation = (
@@ -122,10 +123,38 @@ def assess(findings: list[dict], evidence: list[dict], input_type: str) -> dict:
             "to determine the risk reliably. Further independent verification is needed."
         )
 
-   
+    # Calculate confidence based on analysis coverage and evidence
+    completed_agents = len({
+        f.get("agent")
+        for f in findings
+        if f.get("agent")
+    })
+
+    evidence_count = len(evidence)
+
+    confidence = (
+        30
+        + min(completed_agents, 6) * 8
+        + min(evidence_count, 8) * 5
+    )
+
+    confidence = min(confidence, 95)
+
+    if evidence_count == 0:
+        confidence = min(confidence, 50)
+
+    if level == "NEEDS_MORE_EVIDENCE":
+        confidence = min(confidence, 40)
+
+    if (
+        input_type == "url"
+        and url_finding
+        and url_finding.get("reputation") == "no_match"
+    ):
+        confidence = min(confidence, 60)
     return {
-    "risk_level": level,
-    "risk_score": score,
-    "confidence": None,
-    "explanation": explanation,
-}
+        "risk_level": level,
+        "risk_score": score,
+        "confidence": confidence,
+        "explanation": explanation,
+    }

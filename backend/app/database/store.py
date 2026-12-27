@@ -4,9 +4,11 @@ from datetime import datetime, timezone
 from typing import Any
 
 from dotenv import load_dotenv
+from pathlib import Path
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
-load_dotenv()
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+load_dotenv(ENV_FILE)
 
 _lock = threading.RLock()
 _memory = {"users": {}, "verification_history": {}, "reports": {}, "agent_logs": []}
